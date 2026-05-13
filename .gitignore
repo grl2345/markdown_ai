@@ -1,8 +1,12 @@
 node_modules
-dist
-.vite
+.next
+out
 .DS_Store
 *.log
 .env
 .env.local
+.env*.local
+.vercel
+.turbo
 tsconfig.tsbuildinfo
+next-env.d.ts.bak

@@ -1,40 +1,44 @@
-# Markdown AI
+# TextPreview
 
-一个把 [xiaogao-ai.com](https://xiaogao-ai.com) 的配色 / 字体 / 排版抽出来做的 Markdown 在线渲染工具。
+Convert anything to anything, in your browser.
 
-- 中文衬线字体：霞鹜文楷
-- 主色 `#c44b2b` 朱砂红 + 米色纸面 `#f6f3ed`
-- 代码块沿用站点 terminal-dark 配色
+A privacy-first developer utility site built around a **Conversion Hub** — JSON ↔ YAML ↔ TOML ↔ XML ↔ CSV, JSON → TypeScript / Go / Rust / Python / Zod / Pydantic, cURL → fetch / Node / Python / Go / Rust, Base64 / URL / JWT / Hex, Unix ↔ ISO 8601, cron explainer, and more.
 
-## 功能
+Every conversion runs locally in your browser. No upload, no signup, no tracking.
 
-- 左编辑右预览，实时渲染
-- 代码语法高亮 (highlight.js)
-- 一键导出独立 HTML（样式内嵌，可独立打开）
-- 复制富文本到剪贴板（直接粘公众号 / 飞书 / Notion）
-- 深色 / 浅色主题切换
-- 移动端编辑 / 预览切换
+## Stack
 
-## 本地开发
+- Next.js 14 (App Router, `output: 'export'` static site)
+- TypeScript + TailwindCSS
+- Monaco Editor (`@monaco-editor/react`)
+- `quicktype-core` for code generation (TS/Go/Rust/Python/Zod/Kotlin/Swift)
+- `curlconverter` for cURL → code
+- `js-yaml`, `smol-toml`, `fast-xml-parser`, `papaparse` for format parsing
+- `cronstrue`, `jwt-decode` for utilities
+- PWA: manifest + service worker (offline-shell)
+
+## Architecture
+
+The whole site is generated from a single **Converter Registry** (`src/lib/converters/`).
+Each converter declares its metadata (id, title, SEO description, examples, options) and a
+`convert(input, opts)` function. Routes are static-generated from the registry:
+
+- `/` — landing page with category cards + Cmd-K search
+- `/[slug]` — every converter (e.g. `/json-to-yaml`, `/json-to-typescript`)
+- `/c/[category]` — category index pages
+- `/privacy`, `/about`, `/settings`
+
+Adding a new converter ≈ 30–60 lines and produces a new SEO-indexed page automatically.
+
+## Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## 构建
+## Build
 
 ```bash
-npm run build
+npm run build  # produces ./out/ — deploy to any static host
 ```
-
-产物在 `dist/`，可直接部署到 GitHub Pages / Vercel / Cloudflare Pages。
-
-## 部署到 GitHub Pages
-
-```bash
-npm run build
-# 把 dist/ 推到 gh-pages 分支即可
-```
-
-`vite.config.ts` 中 `base: './'` 已设为相对路径，子目录部署也能正常工作。
