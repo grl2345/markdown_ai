@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { CATEGORY_META, convertersByCategory } from '@/lib/converters';
 import { OpenPaletteButton } from '@/components/OpenPaletteButton';
 import { JsonLd } from '@/components/JsonLd';
+import { AdSlot } from '@/components/AdSense';
 
 export const metadata: Metadata = {
   title: 'TextPreview — Convert anything to anything, in your browser',
@@ -42,11 +43,12 @@ export default function Home() {
 
       <section className="mx-auto max-w-3xl py-10 text-center">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          Paste anything,<br />get the format you need.
+          Free online JSON, YAML, CSV &amp; cURL converter
         </h1>
         <p className="mt-4 text-base text-ink/65 dark:text-ink-dark/65">
-          Convert JSON, YAML, XML, CSV, TOML, cURL, Base64, and generate TypeScript / Go / Rust /
-          Python — instantly, privately, in your browser.
+          Convert between JSON, YAML, XML, CSV, TOML. Generate TypeScript, Go, Rust, Python from
+          JSON. Decode Base64, JWT, URL-encoded text. All free, all in your browser — paste
+          anything, get the format you need.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <OpenPaletteButton />
@@ -58,6 +60,8 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME} className="mx-auto max-w-4xl" minHeight={90} />
 
       <section className="mt-6">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-ink/55 dark:text-ink-dark/55">
@@ -120,17 +124,29 @@ export default function Home() {
         );
       })}
 
-      <section className="mx-auto mt-16 max-w-3xl rounded-lg border border-line bg-surface/60 p-5 text-sm dark:border-line-dark dark:bg-surface-dark/60">
-        <div className="flex items-center gap-2 text-base font-semibold">
-          <span aria-hidden>🔒</span> Privacy by design
-        </div>
-        <p className="mt-2 text-ink/70 dark:text-ink-dark/70">
-          Every conversion runs inside your browser. We do not send your input to a server. We do
-          not load Google Analytics or third-party trackers. Read the{' '}
-          <Link href="/privacy" className="underline">
-            privacy details
-          </Link>
-          .
+      <section className="prose-block mx-auto mt-16 max-w-3xl text-sm">
+        <h2 className="text-xl font-semibold">What TextPreview is for</h2>
+        <p>
+          TextPreview is a free online toolkit for developers and technical writers who work
+          with structured data. The site bundles dozens of small utilities — converting
+          between formats, generating typed code from JSON samples, turning cURL commands
+          into runnable code in five languages, decoding common token formats — into a single
+          fast, privacy-first interface.
+        </p>
+        <h2 className="text-xl font-semibold">How it works</h2>
+        <p>
+          Each tool is a small piece of JavaScript that runs inside your browser tab. When you
+          paste text into a converter, the parsing and serialization happens locally; we do not
+          upload what you paste to a server. You can confirm this in your browser&apos;s
+          DevTools network panel.
+        </p>
+        <h2 className="text-xl font-semibold">Is it free?</h2>
+        <p>
+          Yes. The site is free to use and ad-supported. Ads (when shown) are served by Google
+          and clearly labeled, and they never receive the content you paste into converters.
+          See the <Link href="/privacy" className="underline">privacy policy</Link>,{' '}
+          <Link href="/cookies" className="underline">cookie policy</Link>, and{' '}
+          <Link href="/terms" className="underline">terms of service</Link> for full details.
         </p>
       </section>
     </div>

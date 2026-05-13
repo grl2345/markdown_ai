@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MonacoPane } from './MonacoPane';
 import type { Converter, ConverterOption } from '@/lib/converters/types';
-import { converterById } from '@/lib/converters';
+import { converterById, CATEGORY_META } from '@/lib/converters';
 import { renderMarkdown } from '@/lib/converters/markdown';
+import { getArticle } from '@/content/articles';
+import { AdSlot } from './AdSense';
 
 interface Props {
   converterId: string;
@@ -158,10 +160,15 @@ export function ConverterPage({ converterId }: Props) {
     };
   }, []);
 
-  const article = useMemo(
-    () => (converter?.article ? renderMarkdown(converter.article) : ''),
-    [converter]
-  );
+  const article = useMemo(() => {
+    if (!converter) return null;
+    const a = getArticle(converter);
+    return {
+      bodyHtml: renderMarkdown(a.body),
+      faq: a.faq,
+      updated: a.updated,
+    };
+  }, [converter]);
 
   if (!converter) {
     return (
@@ -231,15 +238,67 @@ export function ConverterPage({ converterId }: Props) {
         </div>
       )}
 
-      <RelatedConverters ids={converter.related ?? []} />
+      <Breadcrumb converter={converter} />
+
+      <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE} label="Sponsored" minHeight={100} className="mx-auto max-w-3xl" />
 
       {article && (
-        <article
-          className="prose-block mt-10 max-w-3xl text-sm"
-          dangerouslySetInnerHTML={{ __html: article }}
-        />
+        <>
+          <article
+            className="prose-block mx-auto mt-6 max-w-3xl text-sm"
+            dangerouslySetInnerHTML={{ __html: article.bodyHtml }}
+          />
+
+          {article.faq.length > 0 && (
+            <section className="mx-auto mt-8 max-w-3xl text-sm">
+              <h2 className="mb-3 text-lg font-semibold">Frequently asked questions</h2>
+              <div className="divide-y divide-line rounded-md border border-line dark:divide-line-dark dark:border-line-dark">
+                {article.faq.map((q, i) => (
+                  <details key={i} className="group p-4">
+                    <summary className="cursor-pointer list-none font-medium">
+                      {q.q}
+                      <span className="float-right text-ink/40 group-open:rotate-180 dark:text-ink-dark/40">▾</span>
+                    </summary>
+                    <p className="mt-2 text-ink/75 dark:text-ink-dark/75">{q.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {article.updated && (
+            <p className="mx-auto mt-4 max-w-3xl text-xs text-ink/45 dark:text-ink-dark/45">
+              Last updated: {article.updated}
+            </p>
+          )}
+        </>
       )}
+
+      <RelatedConverters ids={converter.related ?? []} />
     </div>
+  );
+}
+
+function Breadcrumb({ converter }: { converter: Converter }) {
+  const meta = CATEGORY_META[converter.category];
+  return (
+    <nav aria-label="Breadcrumb" className="mt-6 text-xs text-ink/55 dark:text-ink-dark/55">
+      <ol className="flex flex-wrap items-center gap-1">
+        <li>
+          <Link href="/" className="hover:text-ink dark:hover:text-ink-dark">
+            Home
+          </Link>
+        </li>
+        <li aria-hidden>/</li>
+        <li>
+          <Link href={meta.href} className="hover:text-ink dark:hover:text-ink-dark">
+            {meta.label}
+          </Link>
+        </li>
+        <li aria-hidden>/</li>
+        <li className="text-ink dark:text-ink-dark">{converter.title.replace(' Converter', '')}</li>
+      </ol>
+    </nav>
   );
 }
 
