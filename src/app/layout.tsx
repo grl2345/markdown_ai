@@ -5,16 +5,21 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CommandPaletteProvider } from '@/components/CommandPalette';
 import { ServiceWorker } from '@/components/ServiceWorker';
+import { CookieConsentProvider } from '@/components/CookieConsent';
+import { AdSenseScript } from '@/components/AdSense';
+
+const ADSENSE_ID = process.env.NEXT_PUBLIC_ADSENSE_ID || '';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://textpreview.io'),
   title: {
-    default: 'TextPreview — Convert anything to anything, in your browser',
+    default: 'TextPreview — Free online JSON, YAML, CSV & cURL converter',
     template: '%s · TextPreview',
   },
   description:
-    'Convert JSON, YAML, XML, CSV, TOML, cURL, Base64 and more — instantly, privately, in your browser. No upload, no signup.',
+    'Convert JSON, YAML, XML, CSV, TOML, cURL, Base64, and more — and generate TypeScript, Go, Rust, Python from JSON. Free, no signup, runs in your browser.',
   applicationName: 'TextPreview',
+  authors: [{ name: 'TextPreview Team', url: 'https://textpreview.io/about' }],
   keywords: [
     'json to yaml',
     'json to typescript',
@@ -24,14 +29,16 @@ export const metadata: Metadata = {
     'yaml viewer',
     'base64 decode',
     'jwt decode',
+    'online json viewer',
   ],
   openGraph: {
     type: 'website',
     title: 'TextPreview — Convert anything to anything',
     description:
-      'Convert JSON, YAML, XML, CSV, TOML, cURL, Base64 and more. Pure browser-side processing.',
+      'Convert JSON, YAML, XML, CSV, TOML, cURL, Base64 and more — and generate TypeScript / Go / Rust / Python from JSON.',
     url: 'https://textpreview.io',
     siteName: 'TextPreview',
+    locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
@@ -39,6 +46,11 @@ export const metadata: Metadata = {
     description: 'Convert anything to anything, in your browser.',
   },
   manifest: '/manifest.webmanifest',
+  other: ADSENSE_ID
+    ? {
+        'google-adsense-account': ADSENSE_ID,
+      }
+    : undefined,
 };
 
 export const viewport: Viewport = {
@@ -57,11 +69,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeScript />
       </head>
       <body className="min-h-screen flex flex-col">
-        <CommandPaletteProvider>
-          <SiteHeader />
-          <main className="flex-1 flex flex-col">{children}</main>
-          <SiteFooter />
-        </CommandPaletteProvider>
+        <CookieConsentProvider>
+          <CommandPaletteProvider>
+            <SiteHeader />
+            <main className="flex-1 flex flex-col">{children}</main>
+            <SiteFooter />
+          </CommandPaletteProvider>
+          <AdSenseScript />
+        </CookieConsentProvider>
         <ServiceWorker />
       </body>
     </html>
