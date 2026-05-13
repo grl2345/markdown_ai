@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+}
+
+html.dark body {
+  @apply bg-paper-dark text-ink-dark;
+}
+
+/* shared scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 130, 0.3);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 120, 130, 0.55);
+}
+
+.btn {
+  @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-sm hover:bg-surface disabled:opacity-50;
+}
+html.dark .btn {
+  @apply border-line-dark bg-surface-dark text-ink-dark hover:bg-line-dark;
+}
+.btn-primary {
+  @apply border-transparent bg-accent text-white hover:bg-blue-700;
+}
+html.dark .btn-primary {
+  @apply bg-accent-dark text-paper-dark hover:opacity-90;
+}
+.kbd {
+  @apply inline-flex items-center rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink/70;
+}
+html.dark .kbd {
+  @apply border-line-dark bg-line-dark text-ink-dark/70;
+}
+
+.prose-block h2 {
+  @apply mt-8 mb-3 text-lg font-semibold;
+}
+.prose-block p {
+  @apply mb-3 leading-relaxed text-ink/80;
+}
+html.dark .prose-block p {
+  @apply text-ink-dark/80;
+}
+.prose-block code {
+  @apply rounded bg-surface px-1.5 py-0.5 font-mono text-[0.9em];
+}
+html.dark .prose-block code {
+  @apply bg-surface-dark;
+}
+.prose-block pre {
+  @apply my-4 overflow-x-auto rounded-md bg-[#0d1117] p-4 font-mono text-sm text-[#c9d1d9];
+}
+.prose-block pre code {
+  @apply bg-transparent p-0;
+}
