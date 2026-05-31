@@ -63,6 +63,13 @@ export type ConvertFn = (
   opts: Record<string, unknown>
 ) => Promise<ConvertResult> | ConvertResult;
 
+export interface DownloadFormat {
+  label: string;
+  ext: string;
+  mime: string;
+  generate: (input: string, opts: Record<string, unknown>) => Promise<Blob>;
+}
+
 export interface Converter {
   /** URL slug, e.g. "json-to-yaml" */
   id: string;
@@ -88,4 +95,10 @@ export interface Converter {
   article?: string;
   related?: string[];
   convert: ConvertFn;
+  /** File types accepted for upload, e.g. '.docx,.doc' */
+  uploadAccept?: string;
+  /** Convert uploaded binary file to text input */
+  uploadConvert?: (file: File) => Promise<string>;
+  /** Available download formats (DOCX, PDF, etc.) */
+  downloadFormats?: DownloadFormat[];
 }
