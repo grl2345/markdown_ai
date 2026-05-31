@@ -810,4 +810,213 @@ All translation happens in your browser. See the [privacy policy](/privacy).`,
       },
     ],
   },
+
+  'markdown-to-word': {
+    updated: '2026-05-31',
+    body: `## What this converter does
+
+This tool converts **Markdown** text into a properly formatted **Word document (.docx)**. Paste your Markdown on the left, preview the rendered output on the right, then click **Download DOCX** to get your file. Everything runs in your browser — no file is uploaded.
+
+## When to use Markdown to Word
+
+- You write documentation, notes, or reports in Markdown but need to share with colleagues who use Word.
+- You want to convert ChatGPT, Claude, or other AI assistant outputs into professional documents.
+- You need to submit formatted documents for review, and the recipient expects \`.docx\` format.
+- You maintain content in Markdown for version control but need to export for non-technical stakeholders.
+
+## What formatting is preserved
+
+The converter supports all standard GitHub-Flavored Markdown (GFM) elements:
+
+- **Headings** (H1 through H6) become Word heading styles
+- **Bold**, *italic*, and ~~strikethrough~~ text
+- Ordered and unordered **lists**
+- **Code blocks** with monospace font and background shading
+- **Tables** with header row styling
+- **Blockquotes** with left border styling
+- **Links** are preserved as colored, underlined text
+- **Inline code** with monospace formatting
+
+## How it works
+
+1. Paste or type your Markdown in the editor
+2. The preview pane shows the rendered HTML in real time
+3. Click **Download DOCX** to generate and download the Word file
+4. Optionally download as HTML or Markdown
+
+## Privacy
+
+Your content is processed entirely in the browser using the \`docx\` JavaScript library. No data is sent to any server.`,
+    faq: [
+      { q: 'Does it support images in the Word output?', a: 'Currently, the converter handles text-based formatting (headings, lists, tables, code, etc.). Image embedding in DOCX is planned for a future update.' },
+      { q: 'Can I customize the Word document styles?', a: 'The converter uses clean default styles. Custom template support is planned for a future release.' },
+      { q: 'Is there a file size limit?', a: 'There is no strict limit for Markdown input since it is text-based. The generated DOCX files are typically very small.' },
+      { q: 'Does it work offline?', a: 'Yes. Once the page is loaded, all conversion happens in your browser and works without an internet connection.' },
+    ],
+  },
+
+  'docx-to-markdown': {
+    updated: '2026-05-31',
+    body: `## What this converter does
+
+Upload a **Word document (.docx)** and get clean **GitHub-Flavored Markdown** output. The converter extracts the document structure — headings, paragraphs, lists, bold, italic, links — and produces readable Markdown text.
+
+## When to use DOCX to Markdown
+
+- **RAG pipelines**: Convert Word documents to Markdown for ingestion into retrieval-augmented generation systems.
+- **Knowledge bases**: Migrate content from Word to static site generators (Hugo, Jekyll, Docusaurus) or wikis.
+- **Technical documentation**: Convert legacy Word docs to Markdown for version control in Git.
+- **CMS migration**: Import content from Word into headless CMS platforms that use Markdown.
+- **AI workflows**: Prepare Word document content for processing by AI assistants.
+
+## How it works
+
+1. Click **Upload DOCX** or drag and drop a \`.docx\` file
+2. The file is parsed in your browser using the Mammoth library
+3. The extracted HTML is converted to clean Markdown
+4. Copy the output or download the \`.md\` file
+
+## What is preserved
+
+- Document headings and hierarchy
+- Bold, italic, and other text formatting
+- Ordered and unordered lists
+- Hyperlinks
+- Basic table structure
+- Images (as reference links)
+
+## Privacy
+
+The entire conversion runs in your browser. Your Word document is never uploaded to any server. You can verify this in your browser's DevTools network panel.`,
+    faq: [
+      { q: 'What Word formats are supported?', a: 'The converter supports .docx files (the modern Office Open XML format). Legacy .doc files are not supported — please save them as .docx first.' },
+      { q: 'Is there a file size limit?', a: 'The upload limit is 10 MB. For larger documents, consider splitting them into smaller sections.' },
+      { q: 'Does it handle complex Word formatting?', a: 'The converter preserves semantic structure (headings, lists, bold, italic, links). Visual-only formatting like custom fonts, colors, and page layout is stripped to produce clean Markdown.' },
+      { q: 'Can I use this for batch conversion?', a: 'Currently the tool processes one file at a time. Batch conversion is planned for a future release.' },
+    ],
+  },
+
+  'markdown-to-pdf': {
+    updated: '2026-05-31',
+    body: `## What this converter does
+
+Convert **Markdown** into a polished **PDF** document using your browser's built-in print functionality. Paste your Markdown, preview the rendered output, and use the **Print / Save as PDF** button to generate a clean PDF file.
+
+## When to use Markdown to PDF
+
+- Export technical documentation or reports as PDF for distribution.
+- Create print-ready documents from Markdown notes.
+- Generate PDF versions of READMEs or changelogs.
+- Produce client-facing documents from Markdown source files.
+
+## How it works
+
+1. Paste or type your Markdown in the editor
+2. Preview the rendered HTML in real time
+3. Click **Print / Save as PDF** — this opens your browser's print dialog
+4. Select "Save as PDF" as the destination and click Save
+
+## Supported formatting
+
+All GitHub-Flavored Markdown elements render beautifully in the PDF output:
+headings, bold, italic, tables, code blocks, lists, blockquotes, links, and images.
+
+## Privacy
+
+Your content stays in your browser. The PDF is generated using your browser's native print engine — no external service is involved.`,
+    faq: [
+      { q: 'Why does it use the browser print dialog?', a: 'The browser print engine produces the highest-quality PDF output with proper fonts, layout, and page breaks. It also works offline and requires no external dependencies.' },
+      { q: 'Can I customize the PDF styling?', a: 'The rendered output uses clean, professional typography. For advanced customization, you can download the HTML version and modify the CSS before printing.' },
+      { q: 'Does it support page breaks?', a: 'The browser print dialog handles page breaks automatically based on content length.' },
+      { q: 'Is there a page limit?', a: 'No. The PDF can be as long as your Markdown content requires.' },
+    ],
+  },
+
+  'chatgpt-to-word': {
+    updated: '2026-05-31',
+    body: `## What this converter does
+
+Paste the **Markdown output from ChatGPT, Claude, or any AI assistant** and download it as a clean, formatted **Word document (.docx)**. Perfect for turning AI-generated content into shareable documents.
+
+## When to use ChatGPT to Word
+
+- You received a detailed response from ChatGPT or Claude and want to share it as a Word document.
+- You need to submit AI-generated reports, summaries, or analyses in a professional document format.
+- You want to edit and refine AI output in Word before sharing with your team.
+- You are building a workflow that involves AI content generation followed by document distribution.
+
+## How it works
+
+1. Copy the response from ChatGPT, Claude, or any AI assistant
+2. Paste it into the editor (AI responses are typically in Markdown format)
+3. Preview the formatted output on the right
+4. Click **Download DOCX** to get your Word file
+
+## What formatting is preserved
+
+AI assistants typically output GitHub-Flavored Markdown with:
+- **Headings** for sections and subsections
+- **Bold** and *italic* for emphasis
+- Numbered and bulleted **lists** for steps and options
+- **Code blocks** for technical content
+- **Tables** for structured data
+- **Blockquotes** for callouts
+
+All of these are faithfully converted to Word document formatting.
+
+## Privacy
+
+Your AI conversation content stays in your browser. Nothing is uploaded or stored on any server.`,
+    faq: [
+      { q: 'Does it work with Claude, Gemini, and other AI outputs?', a: 'Yes. Most AI assistants output Markdown-formatted text. Simply copy and paste the response into the editor.' },
+      { q: 'What if the AI output contains special characters?', a: 'The converter handles standard Markdown formatting including special characters, code snippets, and Unicode text.' },
+      { q: 'Can I combine multiple AI responses into one document?', a: 'Yes. Paste all responses into the editor, separated by headings or horizontal rules (---), and download as a single DOCX.' },
+      { q: 'Is the formatting the same as in ChatGPT?', a: 'The Word output preserves the semantic structure (headings, lists, bold, etc.) from the Markdown. Visual styling may differ from the ChatGPT interface but the content and structure are preserved.' },
+    ],
+  },
+
+  'html-to-markdown': {
+    updated: '2026-05-31',
+    body: `## What this converter does
+
+Paste **HTML** markup and get clean **GitHub-Flavored Markdown** output. The converter handles headings, paragraphs, lists, tables, links, images, code blocks, blockquotes, and inline formatting. Runs entirely in your browser.
+
+## When to use HTML to Markdown
+
+- **Content migration**: Move blog posts or articles from HTML-based platforms to Markdown-based systems (Jekyll, Hugo, Docusaurus).
+- **Web scraping cleanup**: Turn scraped HTML content into readable Markdown for documentation or knowledge bases.
+- **CMS migration**: Convert HTML content to Markdown for headless CMS platforms.
+- **Developer workflows**: Strip HTML from content for use in README files, documentation, or Markdown-based tools.
+
+## How it works
+
+1. Paste your HTML in the left editor
+2. Clean Markdown appears on the right immediately
+3. Copy the output or use the Swap button to go from Markdown back to HTML
+
+## What is converted
+
+| HTML Element | Markdown Output |
+| ------------ | --------------- |
+| \`<h1>\` to \`<h6>\` | \`#\` to \`######\` |
+| \`<strong>\`, \`<b>\` | \`**bold**\` |
+| \`<em>\`, \`<i>\` | \`*italic*\` |
+| \`<a>\` | \`[text](url)\` |
+| \`<img>\` | \`![alt](src)\` |
+| \`<ul>\`, \`<ol>\` | \`-\` or \`1.\` lists |
+| \`<pre><code>\` | fenced code blocks |
+| \`<blockquote>\` | \`>\` prefix |
+| \`<table>\` | GFM table syntax |
+| \`<del>\` | \`~~strikethrough~~\` |
+
+## Privacy
+
+All conversion happens locally in your browser. No HTML content is sent to any server.`,
+    faq: [
+      { q: 'Does it handle inline CSS or class attributes?', a: 'The converter focuses on semantic HTML structure. Inline styles, classes, and visual-only attributes are stripped to produce clean Markdown.' },
+      { q: 'What about script and style tags?', a: 'Script and style elements are automatically removed from the output.' },
+      { q: 'Can I convert a full HTML page?', a: 'Yes. The converter handles full HTML documents including DOCTYPE, html, head, and body tags. It extracts the content and converts it to Markdown.' },
+      { q: 'Is the Markdown output compatible with GitHub?', a: 'Yes. The output uses GitHub-Flavored Markdown (GFM) syntax, which is compatible with GitHub, GitLab, and most Markdown renderers.' },
+    ],
+  },
 };

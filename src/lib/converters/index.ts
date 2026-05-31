@@ -5,8 +5,10 @@ import { apiConverters } from './api';
 import { encodeConverters } from './encode';
 import { timeConverters } from './time';
 import { markdownConverters } from './markdown';
+import { docxConverters } from './docx';
 
 const ALL: Converter[] = [
+  ...docxConverters,
   ...formatConverters,
   ...formatterConverters,
   ...codeConverters,

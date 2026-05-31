@@ -33,9 +33,10 @@ export function ConverterPage({ converterId }: Props) {
   const [error, setError] = useState<{ message: string; line?: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [downloading, setDownloading] = useState<string | null>(null);
   const dropRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  // Restore from URL hash, then from persisted local input if enabled
   useEffect(() => {
     if (!converter) return;
     if (typeof window === 'undefined') return;
@@ -56,7 +57,6 @@ export function ConverterPage({ converterId }: Props) {
     } catch {}
   }, [converter]);
 
-  // Persist input when enabled
   useEffect(() => {
     if (!converter) return;
     try {
@@ -66,7 +66,6 @@ export function ConverterPage({ converterId }: Props) {
     } catch {}
   }, [input, converter]);
 
-  // Debounced conversion
   useEffect(() => {
     if (!converter) return;
     let cancelled = false;
@@ -92,7 +91,6 @@ export function ConverterPage({ converterId }: Props) {
 
   const onSwap = () => {
     if (!swapTarget) return;
-    // Carry the current output forward as input on the swapped page
     try {
       sessionStorage.setItem('tp:swap-input', output);
       sessionStorage.setItem('tp:swap-target', swapTarget.id);
@@ -100,7 +98,6 @@ export function ConverterPage({ converterId }: Props) {
     router.push(`/${swapTarget.id}`);
   };
 
-  // Pick up swap-handoff
   useEffect(() => {
     if (!converter) return;
     try {
@@ -125,7 +122,6 @@ export function ConverterPage({ converterId }: Props) {
   const onShare = async () => {
     if (!converter) return;
     try {
-      // Hash-fragment share. Content never leaves the device — the URL itself encodes it.
       const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(input))));
       const url = `${window.location.origin}/${converter.id}#i=${encoded}`;
       await navigator.clipboard.writeText(url);
@@ -134,7 +130,72 @@ export function ConverterPage({ converterId }: Props) {
     } catch {}
   };
 
-  // File drag/drop
+  const onDownload = async (fmt: NonNullable<Converter['downloadFormats']>[number]) => {
+    if (!converter) return;
+    setDownloading(fmt.ext);
+    try {
+      if (fmt.ext === 'pdf') {
+        try {
+          await fmt.generate(input, opts);
+        } catch (e) {
+          if (e instanceof Error && e.message === 'USE_PRINT') {
+            const printWin = window.open('', '_blank');
+            if (printWin) {
+              const html = renderMarkdown(input);
+              printWin.document.write(`<!DOCTYPE html>
+<html><head><title>Print to PDF</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.6; }
+h1, h2, h3 { margin-top: 1.5em; }
+code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; }
+pre { background: #f4f4f4; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 4px solid #2563eb; margin: 1rem 0; padding: 0.5rem 1rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; }
+th { background: #f0f4f8; }
+</style></head><body>${html}</body></html>`);
+              printWin.document.close();
+              setTimeout(() => printWin.print(), 300);
+            }
+            return;
+          }
+          throw e;
+        }
+      }
+      const blob = await fmt.generate(input, opts);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `document.${fmt.ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError({ message: `Download failed: ${e instanceof Error ? e.message : String(e)}` });
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const onFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!converter?.uploadConvert) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setError({ message: `File too big (${(file.size / 1024 / 1024).toFixed(1)} MB). Limit: 10 MB.` });
+      return;
+    }
+    try {
+      const result = await converter.uploadConvert(file);
+      setInput(result);
+    } catch (err) {
+      setError({ message: `Upload failed: ${err instanceof Error ? err.message : String(err)}` });
+    }
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
   useEffect(() => {
     const el = dropRef.current;
     if (!el) return;
@@ -145,6 +206,19 @@ export function ConverterPage({ converterId }: Props) {
       e.preventDefault();
       const f = e.dataTransfer?.files?.[0];
       if (!f) return;
+      if (converter?.uploadConvert && (f.name.endsWith('.docx') || f.name.endsWith('.doc'))) {
+        if (f.size > 10 * 1024 * 1024) {
+          setError({ message: `File too big (${(f.size / 1024 / 1024).toFixed(1)} MB). Limit: 10 MB.` });
+          return;
+        }
+        try {
+          const result = await converter.uploadConvert(f);
+          setInput(result);
+        } catch (err) {
+          setError({ message: `Upload failed: ${err instanceof Error ? err.message : String(err)}` });
+        }
+        return;
+      }
       if (f.size > 5 * 1024 * 1024) {
         setError({ message: `File too big (${(f.size / 1024 / 1024).toFixed(1)} MB). Limit: 5 MB.` });
         return;
@@ -158,7 +232,7 @@ export function ConverterPage({ converterId }: Props) {
       el.removeEventListener('dragover', onDrag);
       el.removeEventListener('drop', onDrop);
     };
-  }, []);
+  }, [converter]);
 
   const article = useMemo(() => {
     if (!converter) return null;
@@ -178,6 +252,8 @@ export function ConverterPage({ converterId }: Props) {
     );
   }
 
+  const hasDownloads = converter.downloadFormats && converter.downloadFormats.length > 0;
+
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pb-8 pt-4">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -186,6 +262,23 @@ export function ConverterPage({ converterId }: Props) {
           <p className="mt-1 text-sm text-ink/65 dark:text-ink-dark/65">{converter.blurb}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {converter.uploadAccept && (
+            <>
+              <input
+                ref={fileRef}
+                type="file"
+                accept={converter.uploadAccept}
+                onChange={onFileUpload}
+                className="hidden"
+              />
+              <button
+                onClick={() => fileRef.current?.click()}
+                className="btn"
+              >
+                <UploadIcon /> Upload {converter.uploadAccept.replace(/\./g, '').toUpperCase()}
+              </button>
+            </>
+          )}
           {swapTarget && (
             <button onClick={onSwap} className="btn" title={`Swap to ${swapTarget.title}`}>
               <SwapIcon /> Swap
@@ -217,6 +310,22 @@ export function ConverterPage({ converterId }: Props) {
           <MonacoPane value={output} language={converter.toLang} readOnly />
         </Pane>
       </div>
+
+      {hasDownloads && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {converter.downloadFormats!.map((fmt) => (
+            <button
+              key={fmt.ext}
+              onClick={() => onDownload(fmt)}
+              disabled={downloading === fmt.ext || !input.trim()}
+              className="btn btn-primary"
+            >
+              <DownloadIcon />
+              {downloading === fmt.ext ? 'Generating...' : fmt.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {(converter.options?.length ?? 0) > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface/50 px-3 py-2 text-sm dark:border-line-dark dark:bg-surface-dark/50">
@@ -440,6 +549,26 @@ function SwapIcon() {
       <path d="M21 16v5h-5" />
       <path d="m15 15 6 6" />
       <path d="M4 4l5 5" />
+    </svg>
+  );
+}
+
+function UploadIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="17 8 12 3 7 8" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
     </svg>
   );
 }
