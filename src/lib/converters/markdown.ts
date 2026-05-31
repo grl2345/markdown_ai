@@ -1,6 +1,7 @@
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js/lib/common';
+import TurndownService from 'turndown';
 import type { Converter } from './types';
 import { errFromException } from './util';
 
@@ -559,13 +560,69 @@ function renderBlock(nodes: HtmlNode[], ctx: RenderCtx): string {
   return blocks.join('\n\n');
 }
 
+let _td: TurndownService | null = null;
+
+function getTurndown(): TurndownService {
+  if (_td) return _td;
+  const td = new TurndownService({
+    headingStyle: 'atx',
+    hr: '---',
+    bulletListMarker: '-',
+    codeBlockStyle: 'fenced',
+    fence: '```',
+    emDelimiter: '*',
+    strongDelimiter: '**',
+    linkStyle: 'inlined',
+    preformattedCode: true,
+  });
+
+  // Tables support
+  td.addRule('tableCell', {
+    filter: ['th', 'td'],
+    replacement(content, node) {
+      return ` ${content.trim().replace(/\n+/g, ' ')} |`;
+    },
+  });
+  td.addRule('tableRow', {
+    filter: 'tr',
+    replacement(content, node) {
+      const el = node as Element;
+      const cells = Array.from(el.querySelectorAll('th, td'));
+      const isHeader = cells.some((c) => c.tagName.toLowerCase() === 'th');
+      const row = `|${content}`;
+      if (!isHeader) return `${row}\n`;
+      const sep = `| ${cells.map(() => '---').join(' | ')} |`;
+      return `${row}\n${sep}\n`;
+    },
+  });
+  td.addRule('table', {
+    filter: 'table',
+    replacement(content) {
+      return `\n\n${content.trim()}\n\n`;
+    },
+  });
+  td.addRule('thead', { filter: 'thead', replacement: (c) => c });
+  td.addRule('tbody', { filter: 'tbody', replacement: (c) => c });
+  td.addRule('tfoot', { filter: 'tfoot', replacement: (c) => c });
+
+  // Strikethrough
+  td.addRule('strikethrough', {
+    filter: (node) => ['del', 's', 'strike'].includes(node.nodeName.toLowerCase()),
+    replacement: (c) => `~~${c}~~`,
+  });
+
+  // Skip script/style/noscript completely
+  td.addRule('skipElements', {
+    filter: ['script', 'style', 'noscript'],
+    replacement: () => '',
+  });
+
+  _td = td;
+  return td;
+}
+
 export function htmlToMarkdown(html: string): string {
-  // Strip a wrapping <html>/<body> if present; tolerate fragments too.
-  const cleaned = html
-    .replace(/<!doctype[\s\S]*?>/gi, '')
-    .replace(/<\?xml[\s\S]*?\?>/gi, '');
-  const tree = parseHtml(cleaned);
-  const ctx: RenderCtx = { listStack: [], inPre: false };
-  const md = renderBlock(tree, ctx);
-  return md.replace(/\n{3,}/g, '\n\n').trim() + (md.trim() ? '\n' : '');
+  const td = getTurndown();
+  const md = td.turndown(html);
+  return md.replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
