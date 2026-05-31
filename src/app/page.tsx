@@ -19,6 +19,7 @@ const FEATURED = [
   'curl-to-fetch',
   'json-to-go',
   'csv-to-json',
+  'html-to-markdown',
   'json-to-zod',
   'base64-decode',
   'jwt-decode',
